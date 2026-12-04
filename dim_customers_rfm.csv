@@ -1,0 +1,7 @@
+CustomerID,Recency,Frequency,Monetary,TotalItems,FirstPurchase,LastPurchase,Country,PreferredCategory,PreferredChannel,AvgOrderValue,TenureDays,R_Score,F_Score,M_Score,RFM_Score,RFM_Code,Recency_Raw,Frequency_Raw,Monetary_Raw,IsRFMOutlier,Cluster,Segment,PCA_1,PCA_2
+C1,3.0,2,780.0,7.0,2025-12-20,2025-12-28,Uk,Electronics,Web,390.0,9,5,3,4,12,534,3,2,780.0,False,0,Champions,1.6419,0.114
+C2,16.0,2,220.0,4.0,2025-11-20,2025-12-15,Uk,Apparel,Web,110.0,26,3,4,3,10,343,16,2,220.0,False,0,Champions,0.8356,0.5943
+C3,5.0,1,40.0,1.0,2025-12-26,2025-12-26,Germany,Home,Mobile App,40.0,1,4,1,2,7,412,5,1,40.0,False,2,Loyal Customers,-0.569,-1.1615
+C4,305.0,1,15.0,1.0,2025-03-01,2025-03-01,France,Beauty,Web,15.0,1,2,1,1,4,211,305,1,15.0,False,1,At Risk / Hibernating,-1.9499,0.2756
+C5,323.05,1,12.0,1.0,2025-02-10,2025-02-10,Spain,Beauty,Web,12.0,1,1,2,1,4,121,324,1,12.0,False,1,At Risk / Hibernating,-2.0331,0.2862
+C6,1.0,2,1646.84,10.92,2025-12-29,2025-12-30,Uk,Electronics,Web,846.23,2,5,5,5,15,555,1,2,1692.46,True,0,Champions,2.0744,-0.1086

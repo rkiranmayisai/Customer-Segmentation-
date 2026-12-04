@@ -1,0 +1,27 @@
+{
+  "initial_rows": 11793,
+  "final_rows": 10981,
+  "rows_removed": 812,
+  "retention_rate_pct": 93.11,
+  "missing_values_before": {
+    "CustomerID": 295
+  },
+  "missing_customer_id_removed": 295,
+  "invalid_dates_removed": 0,
+  "invalid_numerics_removed": 0,
+  "cancelled_or_nonpositive_qty_removed": 295,
+  "nonpositive_unit_price_removed": 58,
+  "duplicate_rows_removed": 164,
+  "outliers_capped_quantity": 34,
+  "outliers_capped_unit_price": 110,
+  "quantity_cap_p99": 7.0,
+  "unit_price_cap_p99": 280.93,
+  "unique_customers": 1198,
+  "unique_invoices": 5639,
+  "date_range": {
+    "start": "2025-01-01",
+    "end": "2025-12-30"
+  },
+  "total_revenue_raw": 3771511.26,
+  "total_revenue_cleaned": 3199594.33
+}

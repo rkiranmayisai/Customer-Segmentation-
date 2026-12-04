@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Segmentation | Analytics Dashboard</title>
-    <meta name="description" content="Advanced customer segmentation and analytics dashboard.">
+    <title>SegmentsAI | Customer Segmentation & RFM Analytics</title>
+    <meta name="description" content="End-to-end RFM customer segmentation, Elbow & Silhouette evaluation, and business strategy dashboard.">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -18,10 +18,10 @@
                 <i class="fa-solid fa-chart-pie"></i> SegmentsAI
             </div>
             <ul class="nav-links">
-                <li class="active" data-page="dashboard"><a href="#" onclick="showPage('dashboard', this)"><i class="fa-solid fa-house"></i> Dashboard</a></li>
-                <li data-page="audiences"><a href="#" onclick="showPage('audiences', this)"><i class="fa-solid fa-users"></i> Audiences</a></li>
-                <li data-page="campaigns"><a href="#" onclick="showPage('campaigns', this)"><i class="fa-solid fa-bullseye"></i> Campaigns</a></li>
-                <li data-page="settings"><a href="#" onclick="showPage('settings', this)"><i class="fa-solid fa-gear"></i> Settings</a></li>
+                <li class="active" data-page="dashboard"><a href="#" onclick="showPage('dashboard', this)"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a></li>
+                <li data-page="audiences"><a href="#" onclick="showPage('audiences', this)"><i class="fa-solid fa-users"></i> <span>Audiences</span></a></li>
+                <li data-page="campaigns"><a href="#" onclick="showPage('campaigns', this)"><i class="fa-solid fa-bullseye"></i> <span>Campaigns</span></a></li>
+                <li data-page="settings"><a href="#" onclick="showPage('settings', this)"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
             </ul>
         </nav>
 
@@ -32,10 +32,15 @@
                 <header>
                     <div>
                         <h1>Customer Segmentation Overview</h1>
-                        <p>Upload your Customer Data (CSV) to generate AI-driven insights</p>
+                        <p>Pandas Cleaning • RFM Analysis • K-Means (Elbow &amp; Silhouette) • Business Playbooks</p>
                     </div>
-                    <div class="user-profile">
-                        <img src="https://ui-avatars.com/api/?name=User&background=c9184a&color=fff" alt="User" class="avatar">
+                    <div class="header-actions">
+                        <button id="demoBtn" class="action-btn primary-btn" type="button">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Load E-Commerce RFM Demo
+                        </button>
+                        <a id="exportBtn" href="/api/export-segments" class="action-btn secondary-btn" style="display:none;">
+                            <i class="fa-solid fa-download"></i> Export Segments CSV
+                        </a>
                     </div>
                 </header>
 
@@ -44,55 +49,86 @@
                         <input type="file" id="csvFileInput" accept=".csv" class="file-input">
                         <div class="upload-content">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <h3>Upload Customer CSV Data</h3>
-                            <p>Drag and drop or click to upload your dataset</p>
+                            <h3>Upload Customer or Transaction CSV Data</h3>
+                            <p>Supports E-Commerce RFM CSVs (InvoiceNo, InvoiceDate, CustomerID, Quantity, UnitPrice) or Telco Churn CSVs</p>
                         </div>
                     </div>
                 </section>
+
+                <section class="cleaning-banner glass-card" id="cleaningBanner" style="display: none;"></section>
 
                 <section class="stats-grid" id="statsGrid" style="display: none;">
                     <div class="glass-card stat-card">
                         <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
                         <div class="stat-info">
-                            <h3>Total Customers</h3>
-                            <p class="stat-value" id="totalCustomers">-</p>
+                            <h3 id="kpiLabel1">Total Customers</h3>
+                            <p class="stat-value" id="kpiValue1">-</p>
                         </div>
                     </div>
                     <div class="glass-card stat-card">
-                        <div class="stat-icon warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-icon info"><i class="fa-solid fa-sack-dollar"></i></div>
                         <div class="stat-info">
-                            <h3>Churn Rate</h3>
-                            <p class="stat-value" id="churnRate">-</p>
+                            <h3 id="kpiLabel2">Total Revenue</h3>
+                            <p class="stat-value" id="kpiValue2">-</p>
                         </div>
                     </div>
                     <div class="glass-card stat-card">
-                        <div class="stat-icon info"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-icon purple"><i class="fa-solid fa-repeat"></i></div>
                         <div class="stat-info">
-                            <h3>Avg Tenure</h3>
-                            <p class="stat-value" id="avgTenure">-</p>
+                            <h3 id="kpiLabel3">Avg Frequency</h3>
+                            <p class="stat-value" id="kpiValue3">-</p>
                         </div>
                     </div>
                     <div class="glass-card stat-card">
-                        <div class="stat-icon purple"><i class="fa-solid fa-sack-dollar"></i></div>
+                        <div class="stat-icon warning"><i class="fa-solid fa-chart-line"></i></div>
                         <div class="stat-info">
-                            <h3>Avg Monthly Charge</h3>
-                            <p class="stat-value" id="avgCharge">-</p>
+                            <h3 id="kpiLabel4">Avg Lifetime Spend</h3>
+                            <p class="stat-value" id="kpiValue4">-</p>
+                        </div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-shapes"></i></div>
+                        <div class="stat-info">
+                            <h3 id="kpiLabel5">Silhouette Score</h3>
+                            <p class="stat-value" id="kpiValue5">-</p>
                         </div>
                     </div>
                 </section>
 
                 <section class="charts-section" id="chartsSection" style="display: none;">
                     <div class="glass-card chart-container">
-                        <h2>Customer Segments (By Tenure & Value)</h2>
+                        <h2>Customer Segments Distribution</h2>
                         <div class="canvas-wrapper">
                             <canvas id="segmentChart"></canvas>
                         </div>
                     </div>
                     <div class="glass-card chart-container">
-                        <h2>Contract Types</h2>
+                        <h2 id="secondaryChartTitle">Revenue by Customer Segment</h2>
                         <div class="canvas-wrapper">
-                            <canvas id="contractChart"></canvas>
+                            <canvas id="secondaryChart"></canvas>
                         </div>
+                    </div>
+                    <div class="glass-card chart-container">
+                        <h2>Elbow Method (Inertia vs. k)</h2>
+                        <div class="canvas-wrapper">
+                            <canvas id="elbowChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card chart-container">
+                        <h2>Silhouette Score Validation (k = 2..10)</h2>
+                        <div class="canvas-wrapper">
+                            <canvas id="silhouetteChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="glass-card profiles-section" id="profilesSection" style="display: none;">
+                    <h2><i class="fa-solid fa-table"></i> Customer Segment Profiles &amp; Business Recommendations</h2>
+                    <div class="table-wrapper">
+                        <table id="profilesTable" class="profiles-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
                     </div>
                 </section>
             </div>
@@ -102,22 +138,14 @@
                 <header>
                     <div>
                         <h1>Audiences</h1>
-                        <p>View and manage your customer audience segments</p>
-                    </div>
-                    <div class="user-profile">
-                        <img src="https://ui-avatars.com/api/?name=User&background=c9184a&color=fff" alt="User" class="avatar">
+                        <p>Live customer persona breakdown from the active segmentation run</p>
                     </div>
                 </header>
                 <div class="info-page glass-card">
                     <div class="info-icon"><i class="fa-solid fa-users"></i></div>
-                    <h2>Audience Segments</h2>
-                    <p>Upload your CSV on the <strong>Dashboard</strong> to populate audience segments here.</p>
-                    <div class="audience-segments">
-                        <div class="segment-card champions"><i class="fa-solid fa-crown"></i><span>Champions</span><small>High value, long tenure</small></div>
-                        <div class="segment-card loyalists"><i class="fa-solid fa-heart"></i><span>Loyalists</span><small>Mid tenure, stable</small></div>
-                        <div class="segment-card newcust"><i class="fa-solid fa-user-plus"></i><span>New Customers</span><small>Recently joined</small></div>
-                        <div class="segment-card atrisk"><i class="fa-solid fa-triangle-exclamation"></i><span>At Risk</span><small>Churned or likely to churn</small></div>
-                    </div>
+                    <h2>Customer Persona Cohorts</h2>
+                    <p id="audiencesSubtitle">Run the demo or upload a CSV on the Dashboard to inspect live segment counts, revenue share, and RFM averages.</p>
+                    <div class="audience-segments" id="audiencesContainer"></div>
                 </div>
             </div>
 
@@ -126,42 +154,14 @@
                 <header>
                     <div>
                         <h1>Campaigns</h1>
-                        <p>Plan and track your customer retention campaigns</p>
-                    </div>
-                    <div class="user-profile">
-                        <img src="https://ui-avatars.com/api/?name=User&background=c9184a&color=fff" alt="User" class="avatar">
+                        <p>Data-backed retention &amp; growth actions mapped to each segment</p>
                     </div>
                 </header>
                 <div class="info-page glass-card">
                     <div class="info-icon"><i class="fa-solid fa-bullseye"></i></div>
-                    <h2>Campaign Manager</h2>
-                    <p>Create targeted campaigns based on your customer segments.</p>
-                    <div class="campaign-list">
-                        <div class="campaign-item glass-card">
-                            <i class="fa-solid fa-envelope"></i>
-                            <div>
-                                <strong>Re-engagement Email</strong>
-                                <small>Target: At Risk customers</small>
-                            </div>
-                            <span class="badge badge-orange">Planned</span>
-                        </div>
-                        <div class="campaign-item glass-card">
-                            <i class="fa-solid fa-gift"></i>
-                            <div>
-                                <strong>Loyalty Reward</strong>
-                                <small>Target: Champions & Loyalists</small>
-                            </div>
-                            <span class="badge badge-green">Active</span>
-                        </div>
-                        <div class="campaign-item glass-card">
-                            <i class="fa-solid fa-tag"></i>
-                            <div>
-                                <strong>Welcome Offer</strong>
-                                <small>Target: New Customers</small>
-                            </div>
-                            <span class="badge badge-purple">Draft</span>
-                        </div>
-                    </div>
+                    <h2>Recommended Action Playbook</h2>
+                    <p id="campaignsSubtitle">Run the demo or upload a CSV on the Dashboard to generate segment-specific campaign recommendations.</p>
+                    <div class="campaign-list" id="campaignsContainer"></div>
                 </div>
             </div>
 
@@ -172,31 +172,23 @@
                         <h1>Settings</h1>
                         <p>Configure your dashboard preferences</p>
                     </div>
-                    <div class="user-profile">
-                        <img src="https://ui-avatars.com/api/?name=User&background=c9184a&color=fff" alt="User" class="avatar">
-                    </div>
                 </header>
                 <div class="settings-grid">
                     <div class="glass-card settings-card">
-                        <i class="fa-solid fa-user-circle"></i>
-                        <h3>Profile</h3>
-                        <p>Manage your account details</p>
-                        <div class="setting-row"><label>Name</label><input type="text" value="User" class="setting-input"></div>
-                        <div class="setting-row"><label>Email</label><input type="email" value="user@example.com" class="setting-input"></div>
+                        <i class="fa-solid fa-sliders"></i>
+                        <h3>Clustering Pipeline</h3>
+                        <p>Current model configuration</p>
+                        <div class="setting-row"><label>Scaling</label><span class="col-tag">log1p + StandardScaler</span></div>
+                        <div class="setting-row"><label>Validation</label><span class="col-tag">Elbow + Silhouette</span></div>
+                        <div class="setting-row"><label>Outlier Policy</label><span class="col-tag">99th Percentile Cap</span></div>
                     </div>
                     <div class="glass-card settings-card">
-                        <i class="fa-solid fa-palette"></i>
-                        <h3>Appearance</h3>
-                        <p>Theme and display settings</p>
-                        <div class="setting-row"><label>Theme</label><select class="setting-input"><option>Dark Red</option><option>Dark Blue</option><option>Dark Purple</option></select></div>
-                        <div class="setting-row"><label>Language</label><select class="setting-input"><option>English</option><option>Hindi</option></select></div>
-                    </div>
-                    <div class="glass-card settings-card">
-                        <i class="fa-solid fa-bell"></i>
-                        <h3>Notifications</h3>
-                        <p>Control alert preferences</p>
-                        <div class="setting-row"><label>Email Alerts</label><input type="checkbox" checked class="setting-toggle"></div>
-                        <div class="setting-row"><label>Churn Alerts</label><input type="checkbox" checked class="setting-toggle"></div>
+                        <i class="fa-solid fa-database"></i>
+                        <h3>Power BI Export</h3>
+                        <p>Star-schema CSV outputs</p>
+                        <div class="setting-row"><label>Customer Dimension</label><span class="col-tag">dim_customers_rfm.csv</span></div>
+                        <div class="setting-row"><label>Transactions Fact</label><span class="col-tag">fact_transactions_clean.csv</span></div>
+                        <div class="setting-row"><label>DAX Measures</label><span class="col-tag">powerbi/DAX_Measures.dax</span></div>
                     </div>
                 </div>
             </div>
@@ -206,13 +198,9 @@
     <script src="script.js"></script>
     <script>
         function showPage(page, el) {
-            // Hide all pages
             document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-            // Remove active from all nav items
             document.querySelectorAll('.nav-links li').forEach(li => li.classList.remove('active'));
-            // Show target page
             document.getElementById('page-' + page).style.display = 'flex';
-            // Set active nav
             el.closest('li').classList.add('active');
         }
     </script>

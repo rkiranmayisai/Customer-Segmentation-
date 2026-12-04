@@ -1,0 +1,83 @@
+{
+  "optimal_k": 4,
+  "silhouette_score": 0.496,
+  "inertia": 618.43,
+  "calinski_harabasz": 1914.99,
+  "pca_explained_variance_ratio": [
+    0.7911,
+    0.1838
+  ],
+  "k_evaluation": [
+    {
+      "k": 2,
+      "inertia": 1595.27,
+      "silhouette_score": 0.467,
+      "calinski_harabasz": 1498.49
+    },
+    {
+      "k": 3,
+      "inertia": 1035.34,
+      "silhouette_score": 0.4414,
+      "calinski_harabasz": 1476.63
+    },
+    {
+      "k": 4,
+      "inertia": 618.43,
+      "silhouette_score": 0.496,
+      "calinski_harabasz": 1914.99
+    },
+    {
+      "k": 5,
+      "inertia": 545.82,
+      "silhouette_score": 0.456,
+      "calinski_harabasz": 1665.6
+    },
+    {
+      "k": 6,
+      "inertia": 473.47,
+      "silhouette_score": 0.4112,
+      "calinski_harabasz": 1571.24
+    },
+    {
+      "k": 7,
+      "inertia": 408.66,
+      "silhouette_score": 0.3922,
+      "calinski_harabasz": 1547.21
+    },
+    {
+      "k": 8,
+      "inertia": 360.5,
+      "silhouette_score": 0.3776,
+      "calinski_harabasz": 1524.8
+    },
+    {
+      "k": 9,
+      "inertia": 312.19,
+      "silhouette_score": 0.3849,
+      "calinski_harabasz": 1562.39
+    },
+    {
+      "k": 10,
+      "inertia": 286.25,
+      "silhouette_score": 0.3813,
+      "calinski_harabasz": 1525.32
+    }
+  ],
+  "rfm_outlier_treatment": {
+    "skew_before": {
+      "Recency": 1.237,
+      "Frequency": 1.056,
+      "Monetary": 1.584
+    },
+    "skew_after": {
+      "Recency": 1.231,
+      "Frequency": 1.056,
+      "Monetary": 1.545
+    },
+    "iqr_outliers": {
+      "Recency": 4,
+      "Frequency": 16,
+      "Monetary": 160
+    }
+  }
+}

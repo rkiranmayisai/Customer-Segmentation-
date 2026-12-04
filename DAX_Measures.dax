@@ -1,0 +1,61 @@
+// ============================================================================
+// Customer Segmentation Power BI DAX Measures
+// Tables: fact_transactions_clean, dim_customers_rfm, segment_summary
+// ============================================================================
+
+Total Revenue =
+SUM(fact_transactions_clean[TotalAmount])
+
+Total Orders =
+DISTINCTCOUNT(fact_transactions_clean[InvoiceNo])
+
+Total Customers =
+DISTINCTCOUNT(dim_customers_rfm[CustomerID])
+
+Average Order Value =
+DIVIDE([Total Revenue], [Total Orders], 0)
+
+Avg Recency (Days) =
+AVERAGE(dim_customers_rfm[RecencyDays])
+
+Avg Purchase Frequency =
+AVERAGE(dim_customers_rfm[OrderCount])
+
+Avg Customer Lifetime Value =
+AVERAGE(dim_customers_rfm[LifetimeSpend])
+
+Revenue Share % =
+DIVIDE(
+    [Total Revenue],
+    CALCULATE([Total Revenue], ALL(dim_customers_rfm[Segment])),
+    0
+)
+
+Customer Share % =
+DIVIDE(
+    [Total Customers],
+    CALCULATE([Total Customers], ALL(dim_customers_rfm[Segment])),
+    0
+)
+
+Repeat Purchase Rate % =
+DIVIDE(
+    CALCULATE(
+        DISTINCTCOUNT(dim_customers_rfm[CustomerID]),
+        dim_customers_rfm[OrderCount] > 1
+    ),
+    [Total Customers],
+    0
+)
+
+Champions Revenue =
+CALCULATE(
+    [Total Revenue],
+    dim_customers_rfm[Segment] = "Champions"
+)
+
+At-Risk Revenue Exposure =
+CALCULATE(
+    [Total Revenue],
+    dim_customers_rfm[Segment] = "At Risk / Hibernating"
+)
