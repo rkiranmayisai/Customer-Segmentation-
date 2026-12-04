@@ -6,7 +6,7 @@
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Power BI](https://img.shields.io/badge/BI-Power_BI_Ready-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
 
-An end-to-end **Data Analytics & Machine Learning** customer segmentation solution that transforms raw, messy e-commerce transaction logs into actionable customer personas, Power BI star-schema datasets, and an interactive FastAPI analytics dashboard.
+An end-to-end **Data Analytics & Machine Learning** customer segmentation solution that transforms raw, messy e-commerce transaction logs into actionable customer personas, Power BI star-schema datasets, and an interactive dashboard.
 
 ---
 
@@ -16,42 +16,42 @@ Uniform marketing campaigns waste budget on already-loyal buyers while failing t
 2. Engineer **RFM (Recency, Frequency, Monetary)** customer behavioral features and treat extreme outliers.
 3. Determine the optimal number of segments scientifically using the **Elbow Method** and **Silhouette Score**.
 4. Translate K-Means clusters into **business personas and targeted retention/growth playbooks**.
-5. Export clean **Power BI** star-schema tables with **DAX measures**, alongside a live **FastAPI** web dashboard.
+5. Export clean **Power BI** star-schema tables with **DAX measures**, alongside a live **FastAPI** and GitHub Pages web dashboard.
 
 ---
 
 ## 2. Analytical Workflow
 
-```
-Raw Transactions CSV (11,793 rows)
+```text
+Raw Transactions CSV (ecommerce_transactions.csv — 11,793 rows)
         │
         ▼
-[1] Pandas Data Cleaning & Validation (src/cleaning.py)
+[1] Pandas Data Cleaning & Validation (cleaning.py)
     • Remove missing CustomerID (295), cancelled orders (295), invalid UnitPrice (58), duplicates (164)
     • Normalize text casing & whitespace; flag & cap 99th-percentile transaction outliers
         │
         ▼
-[2] Exploratory Data Analysis & RFM Engineering (src/rfm.py, src/eda.py)
+[2] Exploratory Data Analysis & RFM Engineering (rfm.py, eda.py)
     • Aggregate 10,981 clean line items → 1,198 unique customers (5,639 orders)
     • Compute Recency, Frequency, Monetary, AvgOrderValue, TenureDays, 1–5 RFM Quintiles
         │
         ▼
-[3] Outlier Treatment, Log Transform & Feature Scaling (src/clustering.py)
+[3] Outlier Treatment, Log Transform & Feature Scaling (clustering.py)
     • Winsorize extreme RFM right-tail (99th percentile), apply log1p + StandardScaler
         │
         ▼
 [4] K-Means Evaluation & Clustering
     • Evaluate k = 2..10 → Optimal k = 4 (Silhouette = 0.496, Inertia = 618.43)
         │
-        ├──► Power BI Star Schema + DAX (data/, powerbi/)
-        ├──► Analytical Reports & Figures (reports/, notebooks/)
-        └──► Interactive FastAPI Dashboard (main.py, index.html, script.js)
+        ├──► Power BI Star Schema + DAX (dim_customers_rfm.csv, DAX_Measures.dax)
+        ├──► Analytical Reports & Charts (segment_profiles.md, 01_*.png – 05_*.png)
+        └──► Interactive Web Dashboard (main.py, index.html, script.js, demo_results.json)
 ```
 
 ---
 
 ## 3. Dataset & Data Cleaning Log
-The primary dataset (`data/ecommerce_transactions.csv`) is a reproducible synthetic e-commerce transaction log (generated via `src/generate_dataset.py`, `seed=42`) modeled after retail invoice logs with realistic data-quality anomalies for cleaning validation. The web dashboard also supports legacy Telco subscription CSVs (`sample_customers.csv`).
+The primary dataset (`ecommerce_transactions.csv`) is a reproducible synthetic e-commerce transaction log (generated via `generate_dataset.py`, `seed=42`) modeled after retail invoice logs with realistic data-quality anomalies for cleaning validation. The web dashboard also supports legacy Telco subscription CSVs (`sample_customers.csv`).
 
 | Cleaning & Outlier Step | Count / Metric |
 |---|---:|
@@ -69,13 +69,13 @@ The primary dataset (`data/ecommerce_transactions.csv`) is a reproducible synthe
 
 ## 4. Exploratory Data Analysis (EDA) & Outlier Treatment
 - **RFM Right-Skewness Reduction**: Transaction-level and customer-level 99th-percentile capping plus `log1p` transformation reduced skewness before clustering so high-spend outliers do not distort Euclidean centroids.
-- **Generated EDA Visuals** (stored in `reports/`):
+- **Generated EDA Visuals**:
   - `01_monthly_revenue_trend.png` — Monthly revenue & unique order volume across 2025
   - `02_rfm_distributions_before_after.png` — Raw vs. capped + `log1p` RFM distributions
   - `03_eda_correlations_and_categories.png` — Behavioral correlation matrix & revenue by product category
 
-![EDA Monthly Revenue Trend](reports/01_monthly_revenue_trend.png)
-![RFM Distributions Before and After](reports/02_rfm_distributions_before_after.png)
+![EDA Monthly Revenue Trend](01_monthly_revenue_trend.png)
+![RFM Distributions Before and After](02_rfm_distributions_before_after.png)
 
 ---
 
@@ -92,7 +92,7 @@ Using `log1p`-transformed and `StandardScaler`-normalized `[Recency, Frequency, 
 
 **Why `k = 4`?** Both the **Elbow inflection** (sharp drop from `1,595.27 → 618.43`, followed by diminishing returns) and the **peak Silhouette Score (`0.4960`)** and **Calinski-Harabasz Index (`1,914.99`)** independently confirm 4 well-separated clusters.
 
-![Elbow and Silhouette Evaluation](reports/04_elbow_and_silhouette.png)
+![Elbow and Silhouette Evaluation](04_elbow_and_silhouette.png)
 
 ---
 
@@ -111,64 +111,22 @@ Using `log1p`-transformed and `StandardScaler`-normalized `[Recency, Frequency, 
 3. **Convert Recent Buyers Early**: **Potential Loyalists** purchased recently (`26.54` days avg recency) but have low repeat frequency (`1.93`). Trigger a 14-day onboarding sequence and second-order voucher.
 4. **Automate Low-Cost Win-Back**: **At Risk / Hibernating** customers (`236.08` days avg recency) contribute only **3.03%** of revenue; use automated win-back email/SMS flows and exit surveys rather than high-cost paid retargeting.
 
-![Cluster Profiles Comparison](reports/05_cluster_profiles_comparison.png)
+![Cluster Profiles Comparison](05_cluster_profiles_comparison.png)
 
 ---
 
 ## 7. Power BI Integration
 Cleaned star-schema tables and DAX measures are ready to load directly into Power BI Desktop:
-- **Tables** (`data/`):
+- **Tables**:
   - `dim_customers_rfm.csv` (1,198 customer profiles with R/F/M scores, cluster IDs, and segment personas)
   - `fact_transactions_clean.csv` (10,981 cleaned transaction line items)
   - `segment_summary.csv` (segment KPIs & business recommendations)
-- **DAX Measures**: [`powerbi/DAX_Measures.dax`](powerbi/DAX_Measures.dax)
-- **Setup & Visual Guide**: [`powerbi/POWER_BI_SETUP_GUIDE.md`](powerbi/POWER_BI_SETUP_GUIDE.md)
+- **DAX Measures**: [`DAX_Measures.dax`](DAX_Measures.dax)
+- **Setup & Visual Guide**: [`POWER_BI_SETUP_GUIDE.md`](POWER_BI_SETUP_GUIDE.md)
 
 ---
 
-## 8. Project Structure
-
-```text
-Customer-Segmentation-/
-├── data/
-│   ├── ecommerce_transactions.csv
-│   ├── dim_customers_rfm.csv
-│   ├── fact_transactions_clean.csv
-│   └── segment_summary.csv
-├── notebooks/
-│   └── customer_segmentation_analysis.ipynb
-├── powerbi/
-│   ├── DAX_Measures.dax
-│   └── POWER_BI_SETUP_GUIDE.md
-├── reports/
-│   ├── cleaning_report.json
-│   ├── model_metrics.json
-│   ├── segment_profiles.md
-│   ├── 01_monthly_revenue_trend.png
-│   ├── 02_rfm_distributions_before_after.png
-│   ├── 03_eda_correlations_and_categories.png
-│   ├── 04_elbow_and_silhouette.png
-│   └── 05_cluster_profiles_comparison.png
-├── src/
-│   ├── generate_dataset.py
-│   ├── cleaning.py
-│   ├── rfm.py
-│   ├── clustering.py
-│   ├── eda.py
-│   └── pipeline.py
-├── tests/
-│   └── test_pipeline.py
-├── main.py
-├── index.html
-├── script.js
-├── style.css
-├── sample_customers.csv
-└── requirements.txt
-```
-
----
-
-## 9. Getting Started
+## 8. Getting Started
 
 ### 1. Clone & Install Dependencies
 ```bash
@@ -180,7 +138,7 @@ pip install -r requirements.txt
 ### 2. Run the Full Data Science Pipeline
 Rebuilds cleaned datasets, Power BI exports, JSON/Markdown reports, and all 5 EDA/clustering figures:
 ```bash
-python -m src.pipeline
+python pipeline.py
 ```
 
 ### 3. Run the Interactive FastAPI Dashboard
@@ -191,7 +149,7 @@ Open `http://localhost:8000` in your browser, click **Load E-Commerce RFM Demo**
 
 ### 4. Run Automated Tests
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest test_pipeline.py -v
 ```
 
 ---

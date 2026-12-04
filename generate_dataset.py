@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 def generate_ecommerce_dataset(
@@ -25,7 +25,7 @@ def generate_ecommerce_dataset(
     output_path = (
         Path(output_path)
         if output_path is not None
-        else PROJECT_ROOT / "data" / "ecommerce_transactions.csv"
+        else PROJECT_ROOT / "ecommerce_transactions.csv"
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
 

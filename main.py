@@ -14,15 +14,15 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import pandas as pd
 
-from src.cleaning import clean_telco_customers, clean_transactions, detect_schema_type
-from src.clustering import fit_kmeans_rfm, segment_telco_customers
-from src.generate_dataset import generate_ecommerce_dataset
-from src.rfm import compute_rfm, treat_rfm_outliers
+from cleaning import clean_telco_customers, clean_transactions, detect_schema_type
+from clustering import fit_kmeans_rfm, segment_telco_customers
+from generate_dataset import generate_ecommerce_dataset
+from rfm import compute_rfm, treat_rfm_outliers
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DEMO_DATASET_PATH = BASE_DIR / "data" / "ecommerce_transactions.csv"
-EXPORT_PATH = BASE_DIR / "data" / "dim_customers_rfm.csv"
+DEMO_DATASET_PATH = BASE_DIR / "ecommerce_transactions.csv"
+EXPORT_PATH = BASE_DIR / "dim_customers_rfm.csv"
 
 app = FastAPI(title="Customer Segmentation Intelligence API", version="2.0.0")
 

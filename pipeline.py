@@ -13,14 +13,14 @@ from pathlib import Path
 from typing import Any
 import pandas as pd
 
-from src.cleaning import clean_transactions
-from src.clustering import fit_kmeans_rfm
-from src.eda import generate_eda_and_cluster_figures
-from src.generate_dataset import generate_ecommerce_dataset
-from src.rfm import compute_rfm, treat_rfm_outliers
+from cleaning import clean_transactions
+from clustering import fit_kmeans_rfm
+from eda import generate_eda_and_cluster_figures
+from generate_dataset import generate_ecommerce_dataset
+from rfm import compute_rfm, treat_rfm_outliers
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 def _write_markdown_report(
@@ -91,7 +91,7 @@ def run_pipeline(
     raw_path = (
         Path(raw_csv_path)
         if raw_csv_path is not None
-        else root / "data" / "ecommerce_transactions.csv"
+        else root / "ecommerce_transactions.csv"
     )
     if not raw_path.exists():
         generate_ecommerce_dataset(raw_path)
@@ -107,11 +107,7 @@ def run_pipeline(
     eval_df: pd.DataFrame = clustering_out["eval_df"]
     metrics: dict[str, Any] = clustering_out["metrics"]
 
-    # Persist flat data & reports outputs (no nested subfolders)
-    data_dir = root / "data"
-    reports_dir = root / "reports"
-    for d in [data_dir, reports_dir]:
-        d.mkdir(parents=True, exist_ok=True)
+    root.mkdir(parents=True, exist_ok=True)
 
     # Power BI Star Schema tables
     dim_cols = [
@@ -143,7 +139,7 @@ def run_pipeline(
             "Monetary_Raw": "LifetimeSpend",
         }
     )
-    dim_customers.to_csv(data_dir / "dim_customers_rfm.csv", index=False)
+    dim_customers.to_csv(root / "dim_customers_rfm.csv", index=False)
 
     fact_cols = [
         "InvoiceNo",
@@ -158,18 +154,18 @@ def run_pipeline(
         "IsQuantityOutlier",
         "IsPriceOutlier",
     ]
-    clean_tx[fact_cols].to_csv(data_dir / "fact_transactions_clean.csv", index=False)
-    profiles_df.to_csv(data_dir / "segment_summary.csv", index=False)
+    clean_tx[fact_cols].to_csv(root / "fact_transactions_clean.csv", index=False)
+    profiles_df.to_csv(root / "segment_summary.csv", index=False)
 
-    # Save reports & figures directly in reports/
-    (reports_dir / "cleaning_report.json").write_text(
+    # Save reports & figures in root
+    (root / "cleaning_report.json").write_text(
         json.dumps(cleaning_report, indent=2), encoding="utf-8"
     )
     model_summary = {
         **metrics,
         "rfm_outlier_treatment": rfm_outlier_stats,
     }
-    (reports_dir / "model_metrics.json").write_text(
+    (root / "model_metrics.json").write_text(
         json.dumps(model_summary, indent=2), encoding="utf-8"
     )
     _write_markdown_report(
@@ -177,11 +173,11 @@ def run_pipeline(
         cleaning_report,
         rfm_outlier_stats,
         metrics,
-        reports_dir / "segment_profiles.md",
+        root / "segment_profiles.md",
     )
 
     figure_paths = generate_eda_and_cluster_figures(
-        clean_tx, segmented_df, profiles_df, eval_df, reports_dir
+        clean_tx, segmented_df, profiles_df, eval_df, root
     )
 
     return {

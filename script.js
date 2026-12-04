@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileInput = document.getElementById('csvFileInput');
     const demoBtn = document.getElementById('demoBtn');
     const exportBtn = document.getElementById('exportBtn');
-    exportBtn.href = isStaticHost ? 'data/dim_customers_rfm.csv' : `${API_BASE}/api/export-segments`;
+    exportBtn.href = isStaticHost ? 'dim_customers_rfm.csv' : `${API_BASE}/api/export-segments`;
     exportBtn.setAttribute('download', 'customer_rfm_segments.csv');
     const cleaningBanner = document.getElementById('cleaningBanner');
     const statsGrid = document.getElementById('statsGrid');
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             if (!result) {
-                const staticResp = await fetch('data/demo_results.json');
+                const staticResp = await fetch('demo_results.json');
                 if (!staticResp.ok) {
                     throw new Error('Could not load demo results from backend or static fallback.');
                 }

@@ -10,9 +10,9 @@ import unittest
 import pandas as pd
 
 from main import _analyze_dataframe
-from src.cleaning import clean_telco_customers, clean_transactions, detect_schema_type
-from src.clustering import fit_kmeans_rfm, segment_telco_customers
-from src.rfm import compute_rfm, treat_rfm_outliers
+from cleaning import clean_telco_customers, clean_transactions, detect_schema_type
+from clustering import fit_kmeans_rfm, segment_telco_customers
+from rfm import compute_rfm, treat_rfm_outliers
 
 
 class CustomerSegmentationTests(unittest.TestCase):
@@ -90,7 +90,7 @@ class CustomerSegmentationTests(unittest.TestCase):
         self.assertIn("kEvaluation", rfm_result)
         self.assertIn("profiles", rfm_result)
 
-        sample_path = Path(__file__).resolve().parent.parent / "sample_customers.csv"
+        sample_path = Path(__file__).resolve().parent / "sample_customers.csv"
         sample_telco = pd.read_csv(sample_path)
         telco_result = _analyze_dataframe(sample_telco)
         self.assertEqual(telco_result["mode"], "telco")

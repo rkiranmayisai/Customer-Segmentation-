@@ -1,12 +1,12 @@
 # Power BI Dashboard Setup Guide
 
-Use the pre-cleaned, star-schema exports in `data/` to build the interactive Power BI report in Power BI Desktop.
+Use the pre-cleaned, star-schema CSV exports in the repository root to build the interactive Power BI report in Power BI Desktop.
 
 ## 1. Data Sources to Import
 Import these three CSV files via **Get Data → Text/CSV**:
-1. `data/fact_transactions_clean.csv` — Transaction line-item fact table
-2. `data/dim_customers_rfm.csv` — Customer dimension with RFM metrics, scores, and K-Means segment labels
-3. `data/segment_summary.csv` — Aggregated segment profiles and recommended business actions
+1. `fact_transactions_clean.csv` — Transaction line-item fact table
+2. `dim_customers_rfm.csv` — Customer dimension with RFM metrics, scores, and K-Means segment labels
+3. `segment_summary.csv` — Aggregated segment profiles and recommended business actions
 
 ## 2. Data Model & Relationships
 Create the following relationships in **Model View**:
@@ -21,7 +21,7 @@ erDiagram
 - `segment_summary[Segment]` (1) → `dim_customers_rfm[Segment]` (*) — Single cross-filter direction
 
 ## 3. Add Measures
-Create a dedicated `_Measures` table (via **Enter Data**) and copy-paste the measures from `powerbi/DAX_Measures.dax`.
+Create a dedicated `_Measures` table (via **Enter Data**) and copy-paste the measures from `DAX_Measures.dax`.
 
 ## 4. Recommended Report Pages & Visuals
 
