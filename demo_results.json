@@ -1,0 +1,213 @@
+{
+  "mode": "rfm",
+  "cleaning": {
+    "initial_rows": 11793,
+    "final_rows": 10981,
+    "rows_removed": 812,
+    "retention_rate_pct": 93.11,
+    "missing_values_before": {
+      "CustomerID": 295
+    },
+    "missing_customer_id_removed": 295,
+    "invalid_dates_removed": 0,
+    "invalid_numerics_removed": 0,
+    "cancelled_or_nonpositive_qty_removed": 295,
+    "nonpositive_unit_price_removed": 58,
+    "duplicate_rows_removed": 164,
+    "outliers_capped_quantity": 34,
+    "outliers_capped_unit_price": 110,
+    "quantity_cap_p99": 7.0,
+    "unit_price_cap_p99": 280.93,
+    "unique_customers": 1198,
+    "unique_invoices": 5639,
+    "date_range": {
+      "start": "2025-01-01",
+      "end": "2025-12-30"
+    },
+    "total_revenue_raw": 3771511.26,
+    "total_revenue_cleaned": 3199594.33
+  },
+  "outlierStats": {
+    "skew_before": {
+      "Recency": 1.237,
+      "Frequency": 1.056,
+      "Monetary": 1.584
+    },
+    "skew_after": {
+      "Recency": 1.231,
+      "Frequency": 1.056,
+      "Monetary": 1.545
+    },
+    "iqr_outliers": {
+      "Recency": 4,
+      "Frequency": 16,
+      "Monetary": 160
+    }
+  },
+  "stats": {
+    "totalCustomers": 1198,
+    "totalRevenue": 3199594.33,
+    "avgFrequency": 4.71,
+    "avgMonetary": 2670.78,
+    "silhouetteScore": 0.496,
+    "optimalK": 4
+  },
+  "segments": {
+    "Champions": 247,
+    "Loyal Customers": 376,
+    "Potential Loyalists": 261,
+    "At Risk / Hibernating": 314
+  },
+  "secondaryChart": {
+    "title": "Revenue by Customer Segment ($)",
+    "labels": [
+      "Champions",
+      "Loyal Customers",
+      "Potential Loyalists",
+      "At Risk / Hibernating"
+    ],
+    "values": [
+      2129192.16,
+      832919.26,
+      140631.45,
+      96851.46
+    ]
+  },
+  "categoryRevenue": {
+    "Electronics": 1237631.21,
+    "Sports & Outdoors": 678887.59,
+    "Home & Living": 505037.54,
+    "Apparel": 476429.28,
+    "Beauty & Care": 301608.71
+  },
+  "kEvaluation": [
+    {
+      "k": 2,
+      "inertia": 1595.27,
+      "silhouette_score": 0.467,
+      "calinski_harabasz": 1498.49
+    },
+    {
+      "k": 3,
+      "inertia": 1035.34,
+      "silhouette_score": 0.4414,
+      "calinski_harabasz": 1476.63
+    },
+    {
+      "k": 4,
+      "inertia": 618.43,
+      "silhouette_score": 0.496,
+      "calinski_harabasz": 1914.99
+    },
+    {
+      "k": 5,
+      "inertia": 545.82,
+      "silhouette_score": 0.456,
+      "calinski_harabasz": 1665.6
+    },
+    {
+      "k": 6,
+      "inertia": 473.47,
+      "silhouette_score": 0.4112,
+      "calinski_harabasz": 1571.24
+    },
+    {
+      "k": 7,
+      "inertia": 408.66,
+      "silhouette_score": 0.3922,
+      "calinski_harabasz": 1547.21
+    },
+    {
+      "k": 8,
+      "inertia": 360.5,
+      "silhouette_score": 0.3776,
+      "calinski_harabasz": 1524.8
+    },
+    {
+      "k": 9,
+      "inertia": 312.19,
+      "silhouette_score": 0.3849,
+      "calinski_harabasz": 1562.39
+    },
+    {
+      "k": 10,
+      "inertia": 286.25,
+      "silhouette_score": 0.3813,
+      "calinski_harabasz": 1525.32
+    }
+  ],
+  "profiles": [
+    {
+      "Cluster": 0,
+      "Segment": "Champions",
+      "CustomerCount": 247,
+      "TotalRevenue": 2129192.16,
+      "AvgRecencyDays": 16.28,
+      "AvgFrequency": 10.88,
+      "AvgMonetary": 8620.21,
+      "MedianMonetary": 8393.17,
+      "AvgOrderValue": 796.68,
+      "AvgRFMScore": 14.36,
+      "CustomerSharePct": 20.62,
+      "RevenueSharePct": 66.55,
+      "PersonaDescription": "Most recent buyers with highest purchase frequency and top lifetime spend.",
+      "BusinessGoal": "Maximize retention, advocacy, and high-margin cross-selling.",
+      "RecommendedAction": "Enroll in VIP loyalty tier, offer early product access, referral incentives, and concierge support \u2014 avoid unnecessary discounting.",
+      "PreferredChannel": "Email + Mobile Push + VIP Portal"
+    },
+    {
+      "Cluster": 1,
+      "Segment": "Loyal Customers",
+      "CustomerCount": 376,
+      "TotalRevenue": 832919.26,
+      "AvgRecencyDays": 54.91,
+      "AvgFrequency": 5.26,
+      "AvgMonetary": 2215.21,
+      "MedianMonetary": 2014.4,
+      "AvgOrderValue": 420.74,
+      "AvgRFMScore": 10.09,
+      "CustomerSharePct": 31.39,
+      "RevenueSharePct": 26.03,
+      "PersonaDescription": "Consistent repeat buyers with strong spend and healthy purchase cadence.",
+      "BusinessGoal": "Increase average order value (AOV) and upgrade to Champions.",
+      "RecommendedAction": "Run personalized bundle upsells, tiered points milestones, and subscription/auto-replenish offers.",
+      "PreferredChannel": "Email + In-App Recommendations"
+    },
+    {
+      "Cluster": 2,
+      "Segment": "Potential Loyalists",
+      "CustomerCount": 261,
+      "TotalRevenue": 140631.45,
+      "AvgRecencyDays": 26.54,
+      "AvgFrequency": 1.93,
+      "AvgMonetary": 538.82,
+      "MedianMonetary": 459.64,
+      "AvgOrderValue": 294.24,
+      "AvgRFMScore": 7.94,
+      "CustomerSharePct": 21.79,
+      "RevenueSharePct": 4.4,
+      "PersonaDescription": "Recent or newer customers with moderate spend but low repeat frequency so far.",
+      "BusinessGoal": "Convert first/second-time buyers into habitual repeat shoppers.",
+      "RecommendedAction": "Trigger 14-day post-purchase onboarding flow, second-order incentive voucher, and category discovery emails.",
+      "PreferredChannel": "Email + Retargeting Ads"
+    },
+    {
+      "Cluster": 3,
+      "Segment": "At Risk / Hibernating",
+      "CustomerCount": 314,
+      "TotalRevenue": 96851.46,
+      "AvgRecencyDays": 236.08,
+      "AvgFrequency": 1.49,
+      "AvgMonetary": 308.44,
+      "MedianMonetary": 268.32,
+      "AvgOrderValue": 206.09,
+      "AvgRFMScore": 4.36,
+      "CustomerSharePct": 26.21,
+      "RevenueSharePct": 3.03,
+      "PersonaDescription": "Long time since last purchase, low order frequency, and declining spend.",
+      "BusinessGoal": "Win back recoverable revenue and diagnose churn drivers.",
+      "RecommendedAction": "Launch automated win-back campaign with time-limited offer, feedback survey, and highlight new arrivals in past preferred category.",
+      "PreferredChannel": "Automated Win-Back Email + SMS"
+    }
+  ]
+}

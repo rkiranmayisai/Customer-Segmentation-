@@ -1,9 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const isStaticHost = window.location.protocol === 'file:' || window.location.hostname.endsWith('github.io');
     const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8000' : '';
     const fileInput = document.getElementById('csvFileInput');
     const demoBtn = document.getElementById('demoBtn');
     const exportBtn = document.getElementById('exportBtn');
-    exportBtn.href = `${API_BASE}/api/export-segments`;
+    exportBtn.href = isStaticHost ? 'data/dim_customers_rfm.csv' : `${API_BASE}/api/export-segments`;
+    exportBtn.setAttribute('download', 'customer_rfm_segments.csv');
     const cleaningBanner = document.getElementById('cleaningBanner');
     const statsGrid = document.getElementById('statsGrid');
     const chartsSection = document.getElementById('chartsSection');
@@ -18,12 +20,25 @@ document.addEventListener('DOMContentLoaded', () => {
         demoBtn.disabled = true;
         demoBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Running RFM Pipeline...';
         try {
-            const response = await fetch(`${API_BASE}/api/demo`);
-            if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.detail || 'Failed to load demo dataset');
+            let result = null;
+            if (!window.location.hostname.endsWith('github.io')) {
+                try {
+                    const response = await fetch(`${API_BASE}/api/demo`);
+                    const contentType = response.headers.get('content-type') || '';
+                    if (response.ok && contentType.includes('application/json')) {
+                        result = await response.json();
+                    }
+                } catch (_) {
+                    // Fall back to precomputed static demo JSON when FastAPI backend is unavailable
+                }
             }
-            const result = await response.json();
+            if (!result) {
+                const staticResp = await fetch('data/demo_results.json');
+                if (!staticResp.ok) {
+                    throw new Error('Could not load demo results from backend or static fallback.');
+                }
+                result = await staticResp.json();
+            }
             document.querySelector('.upload-content h3').innerText = 'ecommerce_transactions.csv (Built-in Demo)';
             document.querySelector('.upload-content i').className = 'fa-solid fa-file-csv';
             displayResults(result);
@@ -50,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST',
                 body: formData,
             });
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('Live CSV upload requires running the Python FastAPI server locally (python main.py). On GitHub Pages, click "Load E-Commerce RFM Demo" above to explore the full dataset.');
+            }
             if (!response.ok) {
                 const errorData = await response.json();
                 throw new Error(errorData.detail || 'Analysis failed');
