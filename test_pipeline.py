@@ -96,6 +96,49 @@ class CustomerSegmentationTests(unittest.TestCase):
         self.assertEqual(telco_result["mode"], "telco")
         self.assertEqual(telco_result["stats"]["totalCustomers"], 30)
 
+    def test_analyze_dataframe_does_not_overwrite_dim_customers_rfm(self) -> None:
+        export_path = Path(__file__).resolve().parent / "dim_customers_rfm.csv"
+        before_bytes = export_path.read_bytes() if export_path.exists() else None
+        _analyze_dataframe(self.raw_transactions)
+        after_bytes = export_path.read_bytes() if export_path.exists() else None
+        self.assertEqual(before_bytes, after_bytes)
+
+    def test_presegmented_and_summary_rfm_schemas(self) -> None:
+        # Variant 1: main.py segmented export format (C1..C6)
+        presegmented_df = pd.DataFrame(
+            [
+                {"CustomerID": "C1", "Recency": 3.0, "Frequency": 2, "Monetary": 780.0, "Recency_Raw": 3, "Frequency_Raw": 2, "Monetary_Raw": 780.0, "AvgOrderValue": 390.0, "R_Score": 5, "F_Score": 3, "M_Score": 4, "RFM_Score": 12, "Cluster": 0, "Segment": "Champions"},
+                {"CustomerID": "C2", "Recency": 16.0, "Frequency": 2, "Monetary": 220.0, "Recency_Raw": 16, "Frequency_Raw": 2, "Monetary_Raw": 220.0, "AvgOrderValue": 110.0, "R_Score": 3, "F_Score": 4, "M_Score": 3, "RFM_Score": 10, "Cluster": 0, "Segment": "Champions"},
+                {"CustomerID": "C3", "Recency": 5.0, "Frequency": 1, "Monetary": 40.0, "Recency_Raw": 5, "Frequency_Raw": 1, "Monetary_Raw": 40.0, "AvgOrderValue": 40.0, "R_Score": 4, "F_Score": 1, "M_Score": 2, "RFM_Score": 7, "Cluster": 2, "Segment": "Loyal Customers"},
+                {"CustomerID": "C4", "Recency": 305.0, "Frequency": 1, "Monetary": 15.0, "Recency_Raw": 305, "Frequency_Raw": 1, "Monetary_Raw": 15.0, "AvgOrderValue": 15.0, "R_Score": 2, "F_Score": 1, "M_Score": 1, "RFM_Score": 4, "Cluster": 1, "Segment": "At Risk / Hibernating"},
+                {"CustomerID": "C5", "Recency": 323.05, "Frequency": 1, "Monetary": 12.0, "Recency_Raw": 324, "Frequency_Raw": 1, "Monetary_Raw": 12.0, "AvgOrderValue": 12.0, "R_Score": 1, "F_Score": 2, "M_Score": 1, "RFM_Score": 4, "Cluster": 1, "Segment": "At Risk / Hibernating"},
+                {"CustomerID": "C6", "Recency": 1.0, "Frequency": 2, "Monetary": 1646.84, "Recency_Raw": 1, "Frequency_Raw": 2, "Monetary_Raw": 1692.46, "AvgOrderValue": 846.23, "R_Score": 5, "F_Score": 5, "M_Score": 5, "RFM_Score": 15, "Cluster": 0, "Segment": "Champions"},
+            ]
+        )
+        self.assertEqual(detect_schema_type(presegmented_df), "rfm_customers")
+        res1 = _analyze_dataframe(presegmented_df)
+        self.assertEqual(res1["mode"], "rfm")
+        self.assertEqual(res1["sourceType"], "customer_rfm_presegmented")
+        self.assertEqual(res1["stats"]["totalCustomers"], 6)
+        self.assertAlmostEqual(res1["stats"]["totalRevenue"], 2759.46, places=2)
+
+        # Variant 2: Power BI dim_customers_rfm schema without Segment (runs K-Means)
+        pbi_unsegmented = pd.DataFrame(
+            [
+                {"CustomerID": "P1", "RecencyDays": 3, "OrderCount": 8, "LifetimeSpend": 2500.0},
+                {"CustomerID": "P2", "RecencyDays": 12, "OrderCount": 6, "LifetimeSpend": 1800.0},
+                {"CustomerID": "P3", "RecencyDays": 30, "OrderCount": 3, "LifetimeSpend": 450.0},
+                {"CustomerID": "P4", "RecencyDays": 180, "OrderCount": 1, "LifetimeSpend": 45.0},
+                {"CustomerID": "P5", "RecencyDays": 240, "OrderCount": 1, "LifetimeSpend": 30.0},
+                {"CustomerID": "P6", "RecencyDays": 5, "OrderCount": 2, "LifetimeSpend": 300.0},
+            ]
+        )
+        self.assertEqual(detect_schema_type(pbi_unsegmented), "rfm_customers")
+        res2 = _analyze_dataframe(pbi_unsegmented)
+        self.assertEqual(res2["mode"], "rfm")
+        self.assertEqual(res2["sourceType"], "customer_rfm")
+        self.assertEqual(res2["stats"]["totalCustomers"], 6)
+
 
 if __name__ == "__main__":
     unittest.main()

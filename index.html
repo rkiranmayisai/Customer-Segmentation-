@@ -50,7 +50,7 @@
                         <div class="upload-content">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                             <h3>Upload Customer or Transaction CSV Data</h3>
-                            <p>Supports E-Commerce RFM CSVs (InvoiceNo, InvoiceDate, CustomerID, Quantity, UnitPrice) or Telco Churn CSVs</p>
+                            <p>Supports E-Commerce Transactions CSV, Customer RFM Summary CSV (including dim_customers_rfm.csv), or Telco Churn CSV — works in-browser &amp; locally</p>
                         </div>
                     </div>
                 </section>
@@ -195,7 +195,8 @@
 
         </main>
     </div>
-    <script src="script.js?v=3"></script>
+    <script src="client_analytics.js?v=1"></script>
+    <script src="script.js?v=4"></script>
     <script>
         function showPage(page, el) {
             document.querySelectorAll('.page').forEach(p => p.style.display = 'none');

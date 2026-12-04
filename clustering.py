@@ -16,6 +16,8 @@ from sklearn.decomposition import PCA
 from sklearn.metrics import calinski_harabasz_score, silhouette_score
 from sklearn.preprocessing import StandardScaler
 
+from rfm import _safe_quintile
+
 
 RFM_FEATURES = ["Recency", "Frequency", "Monetary"]
 
@@ -161,16 +163,49 @@ def _assign_segment_personas(
     return mapping
 
 
+def _ensure_rfm_scores(df: pd.DataFrame) -> pd.DataFrame:
+    """Populate missing RFM quintile scores and AvgOrderValue on a customer DataFrame."""
+    out = df.copy()
+    rec_col = "Recency_Raw" if "Recency_Raw" in out.columns else "Recency"
+    freq_col = "Frequency_Raw" if "Frequency_Raw" in out.columns else "Frequency"
+    mon_col = "Monetary_Raw" if "Monetary_Raw" in out.columns else "Monetary"
+
+    if "AvgOrderValue" not in out.columns or out["AvgOrderValue"].isna().any():
+        out["AvgOrderValue"] = np.where(
+            out[freq_col] > 0, (out[mon_col] / out[freq_col]).round(2), 0.0
+        )
+    if "R_Score" not in out.columns or out["R_Score"].isna().any():
+        out["R_Score"] = _safe_quintile(out[rec_col], ascending_better=False)
+    if "F_Score" not in out.columns or out["F_Score"].isna().any():
+        out["F_Score"] = _safe_quintile(out[freq_col], ascending_better=True)
+    if "M_Score" not in out.columns or out["M_Score"].isna().any():
+        out["M_Score"] = _safe_quintile(out[mon_col], ascending_better=True)
+    if "RFM_Score" not in out.columns or out["RFM_Score"].isna().any():
+        out["RFM_Score"] = (
+            pd.to_numeric(out["R_Score"], errors="coerce").fillna(3).astype(int)
+            + pd.to_numeric(out["F_Score"], errors="coerce").fillna(3).astype(int)
+            + pd.to_numeric(out["M_Score"], errors="coerce").fillna(3).astype(int)
+        )
+    if "RFM_Code" not in out.columns:
+        out["RFM_Code"] = (
+            out["R_Score"].astype(int).astype(str)
+            + out["F_Score"].astype(int).astype(str)
+            + out["M_Score"].astype(int).astype(str)
+        )
+    return out
+
+
 def build_segment_profiles(segmented_df: pd.DataFrame) -> pd.DataFrame:
     """Aggregate KPIs and attach business recommendations per segment."""
-    total_customers = len(segmented_df)
-    total_revenue = float(segmented_df["Monetary_Raw"].sum()) if "Monetary_Raw" in segmented_df.columns else float(segmented_df["Monetary"].sum())
-    mon_col = "Monetary_Raw" if "Monetary_Raw" in segmented_df.columns else "Monetary"
-    freq_col = "Frequency_Raw" if "Frequency_Raw" in segmented_df.columns else "Frequency"
-    rec_col = "Recency_Raw" if "Recency_Raw" in segmented_df.columns else "Recency"
+    df = _ensure_rfm_scores(segmented_df)
+    total_customers = len(df)
+    mon_col = "Monetary_Raw" if "Monetary_Raw" in df.columns else "Monetary"
+    freq_col = "Frequency_Raw" if "Frequency_Raw" in df.columns else "Frequency"
+    rec_col = "Recency_Raw" if "Recency_Raw" in df.columns else "Recency"
+    total_revenue = float(df[mon_col].sum())
 
     grouped = (
-        segmented_df.groupby(["Cluster", "Segment"], as_index=False)
+        df.groupby(["Cluster", "Segment"], as_index=False)
         .agg(
             CustomerCount=("CustomerID", "count"),
             TotalRevenue=(mon_col, "sum"),
@@ -225,7 +260,7 @@ def fit_kmeans_rfm(
     clusters = kmeans.fit_predict(X_scaled)
     sil_score = float(silhouette_score(X_scaled, clusters))
 
-    result_df = rfm_df.copy()
+    result_df = _ensure_rfm_scores(rfm_df)
     result_df["Cluster"] = clusters
     persona_map = _assign_segment_personas(result_df, X_scaled)
     result_df["Segment"] = result_df["Cluster"].map(persona_map)
@@ -255,6 +290,52 @@ def fit_kmeans_rfm(
         "scaler": scaler,
         "model": kmeans,
         "log_df": log_df,
+    }
+
+
+def summarize_presegmented_rfm(
+    rfm_df: pd.DataFrame,
+    random_state: int = 42,
+) -> dict[str, Any]:
+    """Summarize an already-segmented customer RFM table (e.g. dim_customers_rfm.csv)
+    into the same dashboard metrics, Elbow/Silhouette evaluation, and segment profiles.
+    """
+    df = _ensure_rfm_scores(rfm_df)
+
+    seg_names = sorted(df["Segment"].unique().tolist())
+    seg_to_id = {name: idx for idx, name in enumerate(seg_names)}
+    if "Cluster" not in df.columns or pd.to_numeric(df["Cluster"], errors="coerce").isna().any():
+        df["Cluster"] = df["Segment"].map(seg_to_id)
+    else:
+        df["Cluster"] = pd.to_numeric(df["Cluster"], errors="coerce").astype(int)
+
+    X_scaled, _, _ = scale_rfm_features(df)
+    if len(df) >= 3:
+        eval_df = evaluate_k_range(
+            X_scaled,
+            k_min=2,
+            k_max=min(10, len(df) - 1),
+            random_state=random_state,
+        )
+    else:
+        eval_df = pd.DataFrame(columns=["k", "inertia", "silhouette_score", "calinski_harabasz"])
+
+    n_clusters = int(df["Cluster"].nunique())
+    sil_score: float | None = None
+    if 2 <= n_clusters < len(df):
+        sil_score = round(float(silhouette_score(X_scaled, df["Cluster"])), 4)
+
+    profiles_df = build_segment_profiles(df)
+    metrics = {
+        "optimal_k": int(df["Segment"].nunique()),
+        "silhouette_score": sil_score,
+        "k_evaluation": eval_df.to_dict(orient="records"),
+    }
+    return {
+        "segmented_df": df,
+        "profiles_df": profiles_df,
+        "eval_df": eval_df,
+        "metrics": metrics,
     }
 
 

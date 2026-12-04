@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileInput = document.getElementById('csvFileInput');
     const demoBtn = document.getElementById('demoBtn');
     const exportBtn = document.getElementById('exportBtn');
-    exportBtn.href = isStaticHost ? 'dim_customers_rfm.csv' : `${API_BASE}/api/export-segments`;
     exportBtn.setAttribute('download', 'customer_rfm_segments.csv');
     const cleaningBanner = document.getElementById('cleaningBanner');
     const statsGrid = document.getElementById('statsGrid');
@@ -15,6 +14,31 @@ document.addEventListener('DOMContentLoaded', () => {
     let secondaryChartInstance = null;
     let elbowChartInstance = null;
     let silhouetteChartInstance = null;
+    let activeBlobUrl = null;
+
+    function setExportTarget(csvString) {
+        if (activeBlobUrl) {
+            URL.revokeObjectURL(activeBlobUrl);
+            activeBlobUrl = null;
+        }
+        if (csvString) {
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            activeBlobUrl = URL.createObjectURL(blob);
+            exportBtn.href = activeBlobUrl;
+        } else {
+            exportBtn.href = isStaticHost ? 'dim_customers_rfm.csv' : `${API_BASE}/api/export-segments`;
+        }
+    }
+
+    setExportTarget(null);
+
+    async function analyzeCsvInBrowser(file) {
+        if (!window.SegmentsClientEngine) {
+            throw new Error('Client-side CSV engine failed to load. Please refresh the page.');
+        }
+        const text = await file.text();
+        return window.SegmentsClientEngine.analyzeCsvText(text);
+    }
 
     demoBtn.addEventListener('click', async () => {
         demoBtn.disabled = true;
@@ -39,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 result = await staticResp.json();
             }
+            setExportTarget(null);
             document.querySelector('.upload-content h3').innerText = 'ecommerce_transactions.csv (Built-in Demo)';
             document.querySelector('.upload-content i').className = 'fa-solid fa-file-csv';
             displayResults(result);
@@ -54,33 +79,58 @@ document.addEventListener('DOMContentLoaded', () => {
         const file = e.target.files[0];
         if (!file) return;
 
-        document.querySelector('.upload-content h3').innerText = 'Running Pandas Cleaning & K-Means...';
+        document.querySelector('.upload-content h3').innerText = 'Running Cleaning & K-Means Segmentation...';
         document.querySelector('.upload-content i').className = 'fa-solid fa-spinner fa-spin';
 
-        const formData = new FormData();
-        formData.append('file', file);
-
         try {
-            const response = await fetch(`${API_BASE}/process`, {
-                method: 'POST',
-                body: formData,
-            });
-            const contentType = response.headers.get('content-type') || '';
-            if (!contentType.includes('application/json')) {
-                throw new Error('Live CSV upload requires running the Python FastAPI server locally (python main.py). On GitHub Pages, click "Load E-Commerce RFM Demo" above to explore the full dataset.');
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                throw new Error('Invalid file type. Please upload a CSV.');
             }
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Analysis failed');
+
+            let result = null;
+            let ranInBrowser = false;
+
+            if (!window.location.hostname.endsWith('github.io')) {
+                const formData = new FormData();
+                formData.append('file', file);
+                try {
+                    const response = await fetch(`${API_BASE}/process`, {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    const contentType = response.headers.get('content-type') || '';
+                    if (contentType.includes('application/json')) {
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.detail || 'Analysis failed');
+                        }
+                        result = await response.json();
+                    }
+                } catch (networkOrValidationErr) {
+                    // Propagate real backend 4xx/5xx validation errors; fall back to browser engine only if backend is absent
+                    if (networkOrValidationErr && networkOrValidationErr.name !== 'TypeError') {
+                        throw networkOrValidationErr;
+                    }
+                }
             }
-            const result = await response.json();
-            document.querySelector('.upload-content h3').innerText = file.name;
+
+            if (!result) {
+                result = await analyzeCsvInBrowser(file);
+                ranInBrowser = true;
+            }
+
+            setExportTarget(ranInBrowser ? (result.exportCsv || null) : null);
+            document.querySelector('.upload-content h3').innerText = ranInBrowser
+                ? `${file.name} (In-Browser Engine)`
+                : file.name;
             document.querySelector('.upload-content i').className = 'fa-solid fa-file-csv';
             displayResults(result);
         } catch (err) {
             alert('Error processing data: ' + err.message);
             document.querySelector('.upload-content h3').innerText = 'Upload Customer or Transaction CSV Data';
             document.querySelector('.upload-content i').className = 'fa-solid fa-cloud-arrow-up';
+        } finally {
+            fileInput.value = '';
         }
     });
 
@@ -93,11 +143,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.mode === 'rfm') {
             exportBtn.style.display = 'inline-flex';
             const c = data.cleaning;
-            cleaningBanner.innerHTML = `
-                <div class="cleaning-pill"><i class="fa-solid fa-broom"></i> <strong>Pandas Cleaning:</strong> ${c.initial_rows.toLocaleString()} raw → ${c.final_rows.toLocaleString()} clean rows (${c.retention_rate_pct}% retained)</div>
-                <div class="cleaning-pill"><i class="fa-solid fa-filter"></i> Removed: ${c.missing_customer_id_removed} missing IDs, ${c.cancelled_or_nonpositive_qty_removed} cancelled, ${c.duplicate_rows_removed} duplicates</div>
-                <div class="cleaning-pill"><i class="fa-solid fa-shield-halved"></i> Capped outliers (p99): ${c.outliers_capped_quantity} qty, ${c.outliers_capped_unit_price} price</div>
-            `;
+            if (data.sourceType === 'customer_rfm_presegmented') {
+                cleaningBanner.innerHTML = `
+                    <div class="cleaning-pill"><i class="fa-solid fa-broom"></i> <strong>Customer RFM Table:</strong> ${c.initial_rows.toLocaleString()} → ${c.final_rows.toLocaleString()} customers (${c.retention_rate_pct}% valid)</div>
+                    <div class="cleaning-pill"><i class="fa-solid fa-filter"></i> Removed: ${c.missing_customer_id_removed} missing IDs, ${c.invalid_rfm_rows_removed} invalid RFM, ${c.duplicate_rows_removed} duplicates</div>
+                    <div class="cleaning-pill"><i class="fa-solid fa-layer-group"></i> Pre-Segmented RFM: Preserved existing Segment labels (${c.outliers_flagged} flagged outliers)</div>
+                `;
+            } else if (data.sourceType === 'customer_rfm') {
+                cleaningBanner.innerHTML = `
+                    <div class="cleaning-pill"><i class="fa-solid fa-broom"></i> <strong>Customer RFM Input:</strong> ${c.initial_rows.toLocaleString()} → ${c.final_rows.toLocaleString()} customers (${c.retention_rate_pct}% valid)</div>
+                    <div class="cleaning-pill"><i class="fa-solid fa-filter"></i> Removed: ${c.missing_customer_id_removed} missing IDs, ${c.invalid_rfm_rows_removed} invalid RFM, ${c.duplicate_rows_removed} duplicates</div>
+                    <div class="cleaning-pill"><i class="fa-solid fa-shapes"></i> Clustering: log1p + StandardScaler + K-Means (k=${data.stats.optimalK})</div>
+                `;
+            } else {
+                cleaningBanner.innerHTML = `
+                    <div class="cleaning-pill"><i class="fa-solid fa-broom"></i> <strong>Pandas Cleaning:</strong> ${c.initial_rows.toLocaleString()} raw → ${c.final_rows.toLocaleString()} clean rows (${c.retention_rate_pct}% retained)</div>
+                    <div class="cleaning-pill"><i class="fa-solid fa-filter"></i> Removed: ${c.missing_customer_id_removed} missing IDs, ${c.cancelled_or_nonpositive_qty_removed} cancelled, ${c.duplicate_rows_removed} duplicates</div>
+                    <div class="cleaning-pill"><i class="fa-solid fa-shield-halved"></i> Capped outliers (p99): ${c.outliers_capped_quantity} qty, ${c.outliers_capped_unit_price} price</div>
+                `;
+            }
 
             setKPI(1, 'Total Customers', data.stats.totalCustomers.toLocaleString());
             setKPI(2, 'Total Cleaned Revenue', '$' + data.stats.totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 }));
